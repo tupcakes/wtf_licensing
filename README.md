@@ -12,13 +12,13 @@ The MS csv data also doesn't explicitly state ALL relationships. For example SPE
 
 In theory this api can be used in concert with Get-MgUserLicenseDetails and Set-MgUserLicenseDetails to automate cleaning up over licensed users.
 
-## API Endpoints Availble
+## Available API Endpoints
 
-- /api/license/metadata
+- /api/licenses/metadata
   - Returns data source, last refresh time, etc...
-- /api/license/sku/{sku}
+- /api/licenses/sku/{sku}
   - Returns the supersedence relationships for a particular license sku
-- /api/license/all
+- /api/licenses/all
   - Returns all license data.
 
 Try it out here (render.com free plan takes about 30 seconds to spin up if idle): <https://wtf-licensing.onrender.com/docs>
@@ -106,7 +106,7 @@ Clone the repo.
 
 `uv sync`
 
-`uv run fastapi run main.py'
+`uv run fastapi run main.py`
 
 ### Docker
 
