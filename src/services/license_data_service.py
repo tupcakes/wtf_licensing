@@ -183,7 +183,8 @@ class LicenseDataService:
         """
         Analyze and add supersedence relationships between products.
 
-        A product supersedes another if it contains all of the other's service plans.
+        Plan comparisons require a strict superset of a nonempty set of plans.
+        Known upgrade patterns are applied separately.
 
         Args:
             products: Dictionary of all products
@@ -236,8 +237,7 @@ class LicenseDataService:
                     logger.info(f"    Progress: {percent_complete}% complete...")
                     last_progress_update = percent_complete
 
-                # Check if product1 is a subset of product2
-                if len(plans1) > 0 and plans1.issubset(plans2):
+                if plans1 and plans1 < plans2:
                     products[guid1]["superseded_by"].append(
                         {
                             "guid": guid2,
@@ -253,8 +253,7 @@ class LicenseDataService:
                         }
                     )
 
-                # Check if product2 is a subset of product1
-                if len(plans2) > 0 and plans2.issubset(plans1):
+                elif plans2 and plans2 < plans1:
                     products[guid2]["superseded_by"].append(
                         {
                             "guid": guid1,
