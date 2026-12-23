@@ -13,6 +13,7 @@ Usage:
 """
 
 import csv
+import io
 import json
 import logging
 from datetime import datetime, timezone
@@ -88,7 +89,20 @@ class LicenseDataService:
 
         async with aiofiles.open(csv_path, "r", encoding="utf-8-sig") as csvfile:
             content = await csvfile.read()
-            reader = csv.DictReader(content.splitlines())
+            reader = csv.DictReader(io.StringIO(content), restval="")
+            required = {
+                "Product_Display_Name",
+                "String_Id",
+                "GUID",
+                "Service_Plan_Name",
+                "Service_Plan_Id",
+                "Service_Plans_Included_Friendly_Names",
+            }
+            missing = required.difference(reader.fieldnames or ())
+            if missing:
+                raise ValueError(
+                    f"{csv_path}: missing licensing CSV columns: {', '.join(sorted(missing))}"
+                )
 
             for row in reader:
                 product_name = row["Product_Display_Name"].strip()
