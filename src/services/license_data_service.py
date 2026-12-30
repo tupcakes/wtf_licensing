@@ -12,17 +12,37 @@ Usage:
     service.export_to_json("output.json")
 """
 
+import asyncio
 import csv
 import json
 import logging
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Set
+from uuid import uuid4
+
 import aiohttp
 import aiofiles
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+
+def _write_cache(path: Path, content: str) -> None:
+    """Publish only a complete, closed file on the same filesystem."""
+    path = path.resolve()
+    temporary = path.with_name(f".{uuid4().hex}.tmp")
+    stream = temporary.open("x", encoding="utf-8")
+    try:
+        with stream:
+            if os.name == "posix" and path.exists():
+                temporary.chmod(path.stat().st_mode & 0o777)
+            stream.write(content)
+        temporary.replace(path)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
 
 
 class LicenseDataService:
@@ -486,8 +506,8 @@ class LicenseDataService:
 
         logger.info(f"Writing simplified license data to {output_path}...")
 
-        async with aiofiles.open(output_path, "w", encoding="utf-8") as f:
-            await f.write(json.dumps(license_data, indent=2, ensure_ascii=False))
+        content = json.dumps(license_data, indent=2, ensure_ascii=False)
+        await asyncio.to_thread(_write_cache, output_path, content)
 
         file_size_mb = output_path.stat().st_size / (1024 * 1024)
 
